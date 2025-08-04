@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Lab Check-In</title>
+<style>
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background-color: #f0f4f8;
+color: #333;
+margin: 0;
+padding: 20px;
+}
+.container {
+max-width: 1200px;
+margin: 0 auto;
+background-color: #ffffff;
+padding: 30px;
+border-radius: 15px;
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+h1 {
+color: #0056b3;
+text-align: center;
+margin-bottom: 15px;
+font-size: 2.5em;
+font-weight: 700;
+letter-spacing: 1px;
+text-transform: uppercase;
+background: linear-gradient(to right, #007bff, #00c4ff);
+-webkit-background-clip: text;
+color: transparent;
+animation: fadeIn 1s ease-in;
+}
+.status-label {
+font-weight: 700;
+font-size: 1.5em;
+text-align: center;
+margin-bottom: 20px;
+font-family: 'Arial', sans-serif;
+text-transform: uppercase;
+letter-spacing: 1px;
+background: linear-gradient(to right, #007bff, #00c4ff);
+-webkit-background-clip: text;
+color: transparent;
+animation: slideIn 0.8s ease-out;
+}
+.status-label.closed {
+background: linear-gradient(to right, #dc3545, #ff6b6b);
+-webkit-background-clip: text;
+color: transparent;
+}
+.instructions {
+text-align: center;
+margin-bottom: 30px;
+color: #444;
+font-size: 1.2em;
+line-height: 1.6;
+max-width: 800px;
+margin-left: auto;
+margin-right: auto;
+padding: 15px;
+border-left: 4px solid #007bff;
+background-color: #f8f9fa;
+border-radius: 8px;
+animation: fadeInUp 1s ease-in;
+}
+.status-container {
+text-align: center;
+margin-top: 40px;
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 20px;
+}
+.status-toggle {
+display: inline-block;
+position: relative;
+width: 60px;
+height: 34px;
+}
+.status-toggle input {
+opacity: 0;
+width: 0;
+height: 0;
+}
+.slider {
+position: absolute;
+cursor: pointer;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background-color: #28a745; /* Green for OPEN */
+border-radius: 34px;
+transition: background-color 0.4s;
+}
+.slider:before {
+position: absolute;
+content: "";
+height: 26px;
+width: 26px;
+left: 4px;
+bottom: 4px;
+background-color: white;
+border-radius: 50%;
+transition: transform 0.4s;
+}
+input:checked + .slider {
+background-color: #dc3545; /* Red for CLOSED */
+}
+input:checked + .slider:before {
+transform: translateX(26px);
+}
+.reset-button {
+background-color: #dc3545;
+color: white;
+border: none;
+padding: 10px 20px;
+border-radius: 8px;
+cursor: pointer;
+font-size: 16px;
+font-weight: 600;
+transition: background-color 0.3s;
+}
+.reset-button:hover {
+background-color: #c82333;
+}
+@keyframes fadeIn {
+0% { opacity: 0; }
+100% { opacity: 1; }
+}
+@keyframes slideIn {
+0% { transform: translateY(-20px); opacity: 0; }
+100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes fadeInUp {
+0% { transform: translateY(20px); opacity: 0; }
+100% { transform: translateY(0); opacity: 1; }
+}
+form {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 15px;
+margin-bottom: 40px;
+}
+label {
+display: block;
+margin-bottom: 5px;
+font-weight: bold;
+color: #007bff;
+}
+input[type="text"],
+input[type="time"],
+select {
+width: 100%;
+padding: 10px;
+border: 1px solid #ddd;
+border-radius: 8px;
+box-sizing: border-box;
+transition: border-color 0.3s;
+}
+input[type="text"]:focus,
+input[type="time"]:focus,
+select:focus {
+border-color: #007bff;
+outline: none;
+}
+button {
+grid-column: span 2;
+background-color: #28a745;
+color: white;
+border: none;
+padding: 12px;
+border-radius: 8px;
+cursor: pointer;
+font-size: 16px;
+transition: background-color 0.3s;
+}
+button:hover {
+background-color: #218838;
+}
+table {
+width: 100%;
+border-collapse: separate;
+border-spacing: 0;
+margin-top: 20px;
+border-radius: 10px;
+overflow: hidden;
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+th, td {
+padding: 15px;
+text-align: left;
+border-bottom: 1px solid #eee;
+}
+th {
+background-color: #007bff;
+color: white;
+font-weight: bold;
+}
+tr {
+background-color: #ffffff; /* Default white for in route */
+}
+tr.arrived {
+background-color: #e7f1ff; /* Blue for arrived */
+}
+tr.never-arrived {
+background-color: #ffeeee; /* Red for never arrived */
+}
+tr.returned {
+background-color: #e6ffe6; /* Green for returned */
+}
+tr.late {
+background-color: #ffeeee; /* Red for in route > 5 minutes */
+}
+tr:nth-child(even) {
+background-color: #f8f9fa; /* Default even row color */
+}
+tr:nth-child(even).arrived {
+background-color: #e7f1ff;
+}
+tr:nth-child(even).never-arrived {
+background-color: #ffeeee;
+}
+tr:nth-child(even).returned {
+background-color: #e6ffe6;
+}
+tr:nth-child(even).late {
+background-color: #ffeeee;
+}
+tr:hover {
+background-color: #e9ecef;
+}
+tr.arrived:hover {
+background-color: #d1e4ff;
+}
+tr.never-arrived:hover {
+background-color: #ffdede;
+}
+tr.returned:hover {
+background-color: #d4f7d4;
+}
+tr.late:hover {
+background-color: #ffdede;
+}
+#color-key-table {
+margin-bottom: 40px;
+}
+#color-key-table th {
+background-color: #0056b3; /* Slightly darker blue for distinction */
+}
+.error-message {
+text-align: center;
+color: #dc3545;
+font-weight: bold;
+margin: 20px 0;
+display: none;
+}
+@media (max-width: 768px) {
+form {
+grid-template-columns: 1fr;
+}
+button {
+grid-column: span 1;
+}
+.status-container {
+flex-direction: column;
+gap: 15px;
+}
+}
+#update-form {
+margin-top: 80px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Learning Lab Check-In</h1>
+<p class="status-label">OPEN</p>
+<p class="error-message" id="error-message"></p>
+<p class="instructions">Teachers, please fill out your name, time, student's name, and reason. Inform student to check in with Mr. Lewis for their seating arrangement. The table below shows example entries to explain row colors, followed by actual student entries.</p>
+
+<table id="color-key-table">
+<thead>
+<tr>
+<th>Teacher</th>
+<th>Time</th>
+<th>Student</th>
+<th>Reason</th>
+<th>Seating</th>
+<th>Return Time</th>
+</tr>
+</thead>
+<tbody>
+<!-- Color key entries will be added here via JS -->
+</tbody>
+</table>
+
+<form id="checkin-form">
+<div>
+<label for="teacher">Teacher</label>
+<input type="text" id="teacher" required>
+</div>
+<div>
+<label for="time">Time</label>
+<input type="time" id="time" required>
+</div>
+<div>
+<label for="student">Student</label>
+<input type="text" id="student" required>
+</div>
+<div>
+<label for="reason">Reason</label>
+<input type="text" id="reason" required>
+</div>
+<button type="submit">Submit Check-In</button>
+</form>
+
+<table id="entries">
+<thead>
+<tr>
+<th>Teacher</th>
+<th>Time</th>
+<th>Student</th>
+<th>Reason</th>
+<th>Seating</th>
+<th>Return Time</th>
+</tr>
+</thead>
+<tbody>
+<!-- Student entries will be added here via JS -->
+</tbody>
+</table>
+
+<form id="update-form">
+<h2>For Administrative Use Only (Not for Teachers)</h2>
+<div>
+<label for="update-student">Select Student</label>
+<select id="update-student" required>
+<option value="">Select a student</option>
+<!-- Options will be populated via JS -->
+</select>
+</div>
+<div>
+<label for="status">Status</label>
+<select id="status">
+<option value="">Select status</option>
+<option value="arrived">Arrived</option>
+<option value="never-arrived">Never Arrived</option>
+</select>
+</div>
+<div>
+<label for="seating">Seating</label>
+<input type="text" id="seating">
+</div>
+<div>
+<label for="return">Return Time</label>
+<input type="time" id="return">
+</div>
+<button type="submit">Update</button>
+</form>
+
+<div class="status-container">
+<label class="status-toggle">
+<input type="checkbox" id="status-toggle">
+<span class="slider"></span>
+</label>
+<button class="reset-button" id="reset-table">Reset Table</button>
+</div>
+</div>
+
+<script>
+// Google Apps Script web app URL (replace with your deployed URL)
+const SCRIPT_URL = 'https://script.google.com/a/macros/gilbertschools.net/s/AKfycbyPkWodnhzmQw0yTA0B0LhZGoV4vXIc5mMaNjXRlBbT1CZR1f0hHlEkjZiY1cfVs-6d/exec';
+
+// Pre-populate example entries (client-side only)
+const colorKeyEntries = [
+{ teacher: 'Color Key', time: '08:43', student: 'White', reason: 'In Route (default, no status set)', seating: '', return_time: '', status: '', created_at: Date.now() },
+{ teacher: 'Color Key', time: '08:43', student: 'Blue', reason: 'Arrived (student has checked in)', seating: '', return_time: '', status: 'arrived', created_at: Date.now() },
+{ teacher: 'Color Key', time: '08:43', student: 'Red', reason: 'Never Arrived or In Route > 5 Minutes', seating: '', return_time: '', status: 'never-arrived', created_at: Date.now() },
+{ teacher: 'Color Key', time: '08:43', student: 'Green', reason: 'Returned (return time set)', seating: '', return_time: '09:31', status: '', created_at: Date.now() }
+];
+
+// Function to show error message
+function showError(message) {
+const errorMessage = document.getElementById('error-message');
+errorMessage.textContent = message;
+errorMessage.style.display = 'block';
+setTimeout(() => { errorMessage.style.display = 'none'; }, 5000);
+}
+
+// Function to display color key entries
+function displayColorKeyEntries() {
+const tbody = document.querySelector('#color-key-table tbody');
+tbody.innerHTML = '';
+colorKeyEntries.forEach(entry => {
+const tr = document.createElement('tr');
+if (entry.return_time) {
+tr.classList.add('returned');
+} else if (entry.status === 'arrived') {
+tr.classList.add('arrived');
+} else if (entry.status === 'never-arrived') {
+tr.classList.add('never-arrived');
+}
+tr.innerHTML = `
+<td>${entry.teacher}</td>
+<td>${entry.time}</td>
+<td>${entry.student}</td>
+<td>${entry.reason}</td>
+<td>${entry.seating}</td>
+<td>${entry.return_time}</td>
+`;
+tbody.appendChild(tr);
+});
+}
+
+// Function to display student entries
+function displayStudentEntries(entries) {
+const tbody = document.querySelector('#entries tbody');
+tbody.innerHTML = '';
+const now = Date.now();
+(entries || []).forEach(entry => {
+const tr = document.createElement('tr');
+if (entry.return_time) {
+tr.classList.add('returned');
+} else if (entry.status === 'arrived') {
+tr.classList.add('arrived');
+} else if (entry.status === 'never-arrived') {
+tr.classList.add('never-arrived');
+} else if ((now - entry.created_at) > 5 * 60 * 1000) { // 5 minutes
+entry.status = 'late';
+tr.classList.add('late');
+}
+tr.innerHTML = `
+<td>${entry.teacher}</td>
+<td>${entry.time}</td>
+<td>${entry.student}</td>
+<td>${entry.reason}</td>
+<td>${entry.seating}</td>
+<td>${entry.return_time}</td>
+`;
+tbody.appendChild(tr);
+});
+updateStudentSelect(entries);
+}
+
+// Function to update the student select dropdown
+function updateStudentSelect(entries) {
+const select = document.getElementById('update-student');
+select.innerHTML = '<option value="">Select a student</option>';
+(entries || []).forEach((entry, index) => {
+const option = document.createElement('option');
+option.value = JSON.stringify({ student: entry.student, created_at: entry.created_at });
+option.textContent = entry.student;
+select.appendChild(option);
+});
+}
+
+// Update status label based on toggle state
+function updateStatusLabel() {
+const toggle = document.getElementById('status-toggle');
+const statusLabel = document.querySelector('.status-label');
+if (toggle.checked) {
+statusLabel.textContent = 'CLOSED';
+statusLabel.classList.add('closed');
+} else {
+statusLabel.textContent = 'OPEN';
+statusLabel.classList.remove('closed');
+}
+}
+
+// Fetch student entries from Google Sheet
+function fetchStudentEntries() {
+if (!SCRIPT_URL || SCRIPT_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL') {
+showError('Invalid Apps Script URL. Please configure the correct URL.');
+return;
+}
+fetch(SCRIPT_URL, {
+method: 'GET',
+headers: { 'Content-Type': 'application/json' }
+})
+.then(response => {
+if (!response.ok) {
+throw new Error(`HTTP error ${response.status}: ${response.statusText}`);
+}
+return response.json();
+})
+.then(data => {
+displayStudentEntries(data);
+})
+.catch(error => {
+console.error('Error fetching entries:', error);
+showError(`Failed to fetch entries: ${error.message}. Please check the Apps Script URL or network connection.`);
+});
+}
+
+// Initial setup
+displayColorKeyEntries();
+updateStatusLabel();
+fetchStudentEntries();
+
+// Auto-fill current time in the time input
+const now = new Date();
+const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+document.getElementById('time').value = currentTime;
+
+// Handle check-in form submission
+document.getElementById('checkin-form').addEventListener('submit', function(e) {
+e.preventDefault();
+const newEntry = {
+teacher: document.getElementById('teacher').value.trim(),
+time: document.getElementById('time').value,
+student: document.getElementById('student').value.trim(),
+reason: document.getElementById('reason').value.trim(),
+seating: '',
+return_time: '',
+status: '',
+created_at: Date.now()
+};
+if (newEntry.teacher && newEntry.time && newEntry.student && newEntry.reason) {
+fetch(SCRIPT_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ action: 'add', entry: newEntry })
+})
+.then(response => {
+if (!response.ok) {
+throw new Error(`HTTP error ${response.status}: ${response.statusText}`);
+}
+return response.text();
+})
+.then(() => {
+document.getElementById('teacher').value = '';
+document.getElementById('student').value = '';
+document.getElementById('reason').value = '';
+window.location.reload(); // Refresh page to pull updated data
+})
+.catch(error => {
+console.error('Error submitting entry:', error);
+showError(`Failed to submit entry: ${error.message}. Please try again.`);
+});
+}
+});
+
+// Handle update form submission
+document.getElementById('update-form').addEventListener('submit', function(e) {
+e.preventDefault();
+const selectValue = document.getElementById('update-student').value;
+if (!selectValue) {
+showError('Please select a student to update.');
+return;
+}
+const { student, created_at } = JSON.parse(selectValue);
+const status = document.getElementById('status').value;
+const seating = document.getElementById('seating').value.trim();
+const returnTime = document.getElementById('return').value;
+const updates = {};
+if (status) updates.status = status;
+if (seating) updates.seating = seating;
+if (returnTime) {
+updates.return_time = returnTime;
+updates.status = ''; // Clear status if return time is set
+}
+if (Object.keys(updates).length) {
+fetch(SCRIPT_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ action: 'update', student, created_at, updates })
+})
+.then(response => {
+if (!response.ok) {
+throw new Error(`HTTP error ${response.status}: ${response.statusText}`);
+}
+return response.text();
+})
+.then(() => {
+document.getElementById('update-student').value = '';
+document.getElementById('status').value = '';
+document.getElementById('seating').value = '';
+document.getElementById('return').value = '';
+window.location.reload(); // Refresh page to pull updated data
+})
+.catch(error => {
+console.error('Error updating entry:', error);
+showError(`Failed to update entry: ${error.message}. Please try again.`);
+});
+} else {
+showError('No updates provided. Please select a status, seating, or return time.');
+}
+});
+
+// Handle status toggle change
+document.getElementById('status-toggle').addEventListener('change', updateStatusLabel);
+
+// Handle reset table button
+document.getElementById('reset-table').addEventListener('click', function() {
+fetch(SCRIPT_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ action: 'reset' })
+})
+.then(response => {
+if (!response.ok) {
+throw new Error(`HTTP error ${response.status}: ${response.statusText}`);
+}
+return response.text();
+})
+.then(() => window.location.reload()) // Refresh page to pull updated data
+.catch(error => {
+console.error('Error resetting table:', error);
+showError(`Failed to reset table: ${error.message}. Please try again.`);
+});
+});
+</script>
+</body>
+</html>
